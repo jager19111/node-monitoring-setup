@@ -56,14 +56,30 @@ get_instance_name() {
     print_warning "Введите название инстанса (сервера Remnawave ноды)"
     print_warning "Это название будет отображаться в Grafana"
     echo
-    read -p "Название инстанса: " INSTANCE_NAME
+    print_info "Текущее имя хоста: $(hostname)"
+    print_info "Нажмите Enter для использования имени хоста или введите новое название"
+    echo
     
-    if [[ -z "$INSTANCE_NAME" ]]; then
-        print_error "Название инстанса не может быть пустым"
-        exit 1
-    fi
-    
-    print_success "Установлено название инстанса: $INSTANCE_NAME"
+    while true; do
+        read -p "Название инстанса [по умолчанию: $(hostname)]: " INSTANCE_NAME
+        
+        # Если нажали Enter, используем hostname
+        if [[ -z "$INSTANCE_NAME" ]]; then
+            INSTANCE_NAME=$(hostname)
+        fi
+        
+        # Удаляем лишние пробелы
+        INSTANCE_NAME=$(echo "$INSTANCE_NAME" | xargs)
+        
+        if [[ -n "$INSTANCE_NAME" ]]; then
+            print_success "Установлено название инстанса: $INSTANCE_NAME"
+            break
+        else
+            print_error "Название инстанса не может быть пустым"
+            print_warning "Пожалуйста, введите название инстанса"
+            echo
+        fi
+    done
 }
 
 # =============================================
